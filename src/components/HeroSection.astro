@@ -1,0 +1,50 @@
+---
+import TechChips from "./TechChips.astro";
+---
+<div class="hero">
+  <h1 class="hero-title" aria-label="HAMMAD HABIB">
+    <span
+      class="text hero-title-text"
+      data-hero-title
+      aria-hidden="true"
+    ></span>
+  </h1>
+  <div class="hero-grid">
+    <a href="#contact" class="pill-btn light-btn">LETS CHAT</a>
+    <div class="hero-copy">
+      <p>100% focused on Next.js &<br />Full-Stack Engineering</p>
+      <p>
+        2 years building production SaaS products. From analytics
+        dashboards and role-based systems to fast, SEO-optimized
+        marketing sites.<br />Clean code. Secure APIs. Obsessive about
+        performance.
+      </p>
+    </div>
+  </div>
+</div>
+
+<TechChips />
+
+<script>
+  import { gsap } from "gsap";
+  import { TextPlugin } from "gsap/TextPlugin";
+
+  gsap.registerPlugin(TextPlugin);
+
+  const title = document.querySelector<HTMLElement>("[data-hero-title]");
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  if (title) {
+    if (reducedMotion) {
+      title.textContent = "HAMMAD HABIB";
+    } else {
+      gsap.to(title, {
+        text: "HAMMAD HABIB",
+        duration: 2,
+        ease: "none",
+      });
+    }
+  }
+</script>

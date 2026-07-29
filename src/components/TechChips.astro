@@ -1,0 +1,79 @@
+---
+import TechCarouselRow from "./TechCarouselRow.astro";
+
+const rows = [
+  {
+    direction: "left" as const,
+    speed: 30,
+    items: ["MONGODB", "NEXT.JS", "TYPESCRIPT", "REACT", "NODE.JS"],
+    highlighted: ["NEXT.JS"],
+  },
+  {
+    direction: "right" as const,
+    speed: 34,
+    items: ["FULL STACK", "ASTRO", "REST APIS", "STRAPI", "POSTGRESQL"],
+    highlighted: ["FULL STACK"],
+  },
+  {
+    direction: "left" as const,
+    speed: 38,
+    items: ["PERFORMANCE", "SEO", "GSAP", "VERCEL", "ACCESSIBILITY"],
+    highlighted: ["PERFORMANCE"],
+  },
+];
+---
+
+<div class="chips-container">
+  {
+    rows.map((row) => (
+      <TechCarouselRow
+        items={row.items}
+        direction={row.direction}
+        speed={row.speed}
+        highlighted={row.highlighted}
+      />
+    ))
+  }
+</div>
+
+<script>
+  import { gsap } from "gsap";
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+
+  document.querySelectorAll<HTMLElement>("[data-tech-carousel]").forEach(
+    (carousel) => {
+      const track = carousel.querySelector<HTMLElement>("[data-tech-track]");
+      const group = carousel.querySelector<HTMLElement>("[data-tech-group]");
+
+      if (!track || !group || reducedMotion.matches) return;
+
+      const direction = carousel.dataset.direction === "right" ? 1 : -1;
+      const pixelsPerSecond = Number(carousel.dataset.speed) || 30;
+      let tween: gsap.core.Tween | undefined;
+
+      const animate = () => {
+        tween?.kill();
+
+        const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+        const distance = group.offsetWidth + gap;
+        const duration = distance / pixelsPerSecond;
+
+        gsap.set(track, { x: direction === 1 ? -distance : 0 });
+        tween = gsap.to(track, {
+          x: direction === 1 ? 0 : -distance,
+          duration,
+          ease: "none",
+          repeat: -1,
+        });
+      };
+
+      animate();
+
+      const resizeObserver = new ResizeObserver(animate);
+      resizeObserver.observe(group);
+    },
+  );
+</script>
