@@ -1,50 +1,233 @@
 ---
+import RaisedButton from "./RaisedButton.astro";
 import TechChips from "./TechChips.astro";
 ---
-<div class="hero">
-  <h1 class="hero-title" aria-label="HAMMAD HABIB">
-    <span
-      class="text hero-title-text"
-      data-hero-title
-      aria-hidden="true"
-    ></span>
-  </h1>
-  <div class="hero-grid">
-    <a href="#contact" class="pill-btn light-btn">LETS CHAT</a>
-    <div class="hero-copy">
-      <p>100% focused on Next.js &<br />Full-Stack Engineering</p>
-      <p>
-        2 years building production SaaS products. From analytics
-        dashboards and role-based systems to fast, SEO-optimized
-        marketing sites.<br />Clean code. Secure APIs. Obsessive about
-        performance.
-      </p>
-    </div>
-  </div>
-</div>
 
-<TechChips />
+<section class="hero-section section section--light" id="home" data-hero>
+  <div class="hero-layout page-container">
+    <h1 class="hero-title" aria-label="Hammad Habib">
+      <span data-hero-line>HAMMAD</span>
+      <span data-hero-line>HABIB</span>
+    </h1>
+
+    <div class="hero-details">
+      <RaisedButton href="#contact" label="LETS CHAT" class="hero-cta" />
+      <div class="hero-copy" data-hero-copy>
+        <p class="hero-focus">
+          100% focused on Next.js &amp;<br />
+          Full-Stack Engineering
+        </p>
+        <p>
+          2 years building production SaaS products.<br />
+          From analytics dashboards and role-based systems to fast,
+          SEO-optimized marketing sites.<br />
+          Clean code. Secure APIs. Obsessive about performance.
+        </p>
+      </div>
+    </div>
+
+    <TechChips />
+  </div>
+</section>
 
 <script>
-  import { gsap } from "gsap";
-  import { TextPlugin } from "gsap/TextPlugin";
+  import { gsap } from "../scripts/gsap";
 
-  gsap.registerPlugin(TextPlugin);
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
 
-  const title = document.querySelector<HTMLElement>("[data-hero-title]");
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+  if (hero && !hero.dataset.animated) {
+    hero.dataset.animated = "true";
+    const media = gsap.matchMedia();
 
-  if (title) {
-    if (reducedMotion) {
-      title.textContent = "HAMMAD HABIB";
-    } else {
-      gsap.to(title, {
-        text: "HAMMAD HABIB",
-        duration: 2,
-        ease: "none",
-      });
-    }
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+        const animation = gsap.context(() => {
+          const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+          timeline
+            .from("[data-hero-line]", {
+              yPercent: 105,
+              opacity: 0,
+              duration: 0.85,
+              stagger: 0.09,
+            })
+            .from(
+              [".hero-cta", "[data-hero-copy]"],
+              { y: 24, opacity: 0, duration: 0.55, stagger: 0.1 },
+              "-=0.42",
+            )
+            .from(
+              "[data-tech-chip]",
+              {
+                scale: 0.92,
+                y: 18,
+                opacity: 0,
+                duration: 0.45,
+                stagger: 0.035,
+              },
+              "-=0.28",
+            );
+        }, hero);
+
+        return () => animation.revert();
+    });
+
+    window.addEventListener("pagehide", () => media.revert(), { once: true });
   }
 </script>
+
+<style>
+  .hero-section {
+    padding: 186px 64px 0;
+  }
+
+  .hero-layout {
+    display: flex;
+    width: 1312px;
+    max-width: 100%;
+    height: 838px;
+    min-height: 838px;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 64px;
+  }
+
+  .hero-title {
+    display: flex;
+    height: 148px;
+    align-items: flex-end;
+    overflow: hidden;
+    padding-inline: 32px;
+    font-size: 122px;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .hero-title span {
+    display: block;
+  }
+
+  .hero-title span + span {
+    margin-left: 0.22em;
+  }
+
+  .hero-details {
+    display: grid;
+    grid-template-columns: 630px 630px;
+    height: 222px;
+    align-items: start;
+    gap: 32px;
+    margin: 10px 0;
+    padding-inline: 32px;
+  }
+
+  .hero-details :global(.hero-cta) {
+    width: 365px;
+    height: 78px;
+    min-height: 78px;
+    padding: 10px 50px;
+    font-size: 48px;
+    box-shadow: 6px 7px 0 var(--color-ink);
+  }
+
+  .hero-copy {
+    display: grid;
+    grid-template-columns: 259px 355px;
+    width: 630px;
+    height: 222px;
+    gap: 10px;
+    border-top: var(--border-width) solid var(--color-ink);
+    padding-top: 5px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 21px;
+  }
+
+  @media (max-width: 74.99rem) and (min-width: 48rem) {
+    .hero-section {
+      padding-inline: 32px;
+    }
+
+    .hero-layout {
+      width: 100%;
+    }
+
+    .hero-title {
+      font-size: clamp(72px, 10vw, 100px);
+      padding-inline: 0;
+    }
+
+    .hero-details {
+      grid-template-columns: minmax(250px, 1fr) minmax(420px, 1fr);
+      gap: 32px;
+      padding-inline: 0;
+    }
+
+    .hero-copy {
+      width: 100%;
+      grid-template-columns: 1fr 1.35fr;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .hero-section {
+      min-height: max(50.75rem, 100svh);
+      padding: 0;
+    }
+
+    .hero-layout {
+      width: 100%;
+      height: auto;
+      min-height: max(50.75rem, 100svh);
+      padding: 4.7rem 0 0;
+    }
+
+    .hero-title {
+      display: block;
+      height: auto;
+      min-height: 8.15rem;
+      padding-inline: 0;
+      font-size: clamp(3.25rem, 15.1vw, 4rem);
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+
+    .hero-title span + span {
+      margin-left: 0;
+    }
+
+    .hero-details {
+      display: flex;
+      height: auto;
+      flex-direction: column;
+      gap: 3.8rem;
+      margin: 1.65rem 0 0;
+      padding-inline: 0;
+    }
+
+    .hero-details :global(.hero-cta) {
+      width: auto;
+      height: auto;
+      min-height: 3.05rem;
+      align-self: flex-start;
+      padding: 0.6rem 3rem;
+      font-size: 1.5rem;
+      box-shadow: 0.35rem 0.42rem 0 var(--color-ink);
+    }
+
+    .hero-copy {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-top: 0;
+      padding-top: 0;
+      font-size: 1.125rem;
+      line-height: 1.17;
+    }
+
+    .hero-focus {
+      border-bottom: var(--border-width) solid var(--color-ink);
+      padding-bottom: 1.2rem;
+      margin-bottom: 0.65rem;
+    }
+  }
+</style>

@@ -1,79 +1,198 @@
 ---
-import TechCarouselRow from "./TechCarouselRow.astro";
-
-const rows = [
-  {
-    direction: "left" as const,
-    speed: 30,
-    items: ["MONGODB", "NEXT.JS", "TYPESCRIPT", "REACT", "NODE.JS"],
-    highlighted: ["NEXT.JS"],
-  },
-  {
-    direction: "right" as const,
-    speed: 34,
-    items: ["FULL STACK", "ASTRO", "REST APIS", "STRAPI", "POSTGRESQL"],
-    highlighted: ["FULL STACK"],
-  },
-  {
-    direction: "left" as const,
-    speed: 38,
-    items: ["PERFORMANCE", "SEO", "GSAP", "VERCEL", "ACCESSIBILITY"],
-    highlighted: ["PERFORMANCE"],
-  },
-];
+import { technologyRows } from "../data/site";
 ---
 
-<div class="chips-container">
+<div class="tech-grid" id="tech" data-tech-grid aria-label="Technologies">
   {
-    rows.map((row) => (
-      <TechCarouselRow
-        items={row.items}
-        direction={row.direction}
-        speed={row.speed}
-        highlighted={row.highlighted}
-      />
+    technologyRows.map((row, rowIndex) => (
+      <div class="tech-row" data-tech-row>
+        {row.map((chip, chipIndex) =>
+          chip.label ? (
+            <span
+              class:list={[
+                "tech-chip",
+                `tech-chip--${chip.tone ?? "light"}`,
+                { "tech-chip--wide": chip.size === "wide" },
+              ]}
+              data-tech-chip
+            >
+              {chip.label}
+            </span>
+          ) : (
+            <span
+              class="tech-spacer"
+              aria-hidden="true"
+              data-tech-chip
+              data-key={`${rowIndex}-${chipIndex}`}
+            />
+          ),
+        )}
+      </div>
     ))
   }
 </div>
 
-<script>
-  import { gsap } from "gsap";
+<style>
+  .tech-grid {
+    display: grid;
+    width: 1312px;
+    height: 320px;
+    padding: 10px;
+  }
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  );
+  .tech-row {
+    display: flex;
+    width: 1292px;
+    height: 100px;
+  }
 
-  document.querySelectorAll<HTMLElement>("[data-tech-carousel]").forEach(
-    (carousel) => {
-      const track = carousel.querySelector<HTMLElement>("[data-tech-track]");
-      const group = carousel.querySelector<HTMLElement>("[data-tech-group]");
+  .tech-chip,
+  .tech-spacer {
+    display: inline-flex;
+    height: 100px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-width) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    padding: 0 50px;
+    color: var(--color-ink);
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
 
-      if (!track || !group || reducedMotion.matches) return;
+  .tech-chip--dark {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
 
-      const direction = carousel.dataset.direction === "right" ? 1 : -1;
-      const pixelsPerSecond = Number(carousel.dataset.speed) || 30;
-      let tween: gsap.core.Tween | undefined;
+  .tech-spacer {
+    width: 120px;
+    padding: 0;
+  }
 
-      const animate = () => {
-        tween?.kill();
+  .tech-row:nth-child(1) .tech-chip:nth-child(1) { width: 420px; }
+  .tech-row:nth-child(1) .tech-chip:nth-child(3) { width: 252px; }
+  .tech-row:nth-child(1) .tech-spacer:last-child { width: 500px; }
+  .tech-row:nth-child(2) .tech-chip:nth-child(2) { width: 450px; }
+  .tech-row:nth-child(2) .tech-spacer:nth-child(3) { width: 302px; }
+  .tech-row:nth-child(2) .tech-chip:nth-child(4) { width: 420px; }
+  .tech-row:nth-child(3) .tech-chip:nth-child(1) { width: 528px; }
+  .tech-row:nth-child(3) .tech-chip:nth-child(3) { width: 260px; }
+  .tech-row:nth-child(3) .tech-spacer:last-child { width: 384px; }
 
-        const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
-        const distance = group.offsetWidth + gap;
-        const duration = distance / pixelsPerSecond;
+  @media (max-width: 74.99rem) and (min-width: 48rem) {
+    .tech-grid,
+    .tech-row {
+      width: 100%;
+    }
 
-        gsap.set(track, { x: direction === 1 ? -distance : 0 });
-        tween = gsap.to(track, {
-          x: direction === 1 ? 0 : -distance,
-          duration,
-          ease: "none",
-          repeat: -1,
-        });
-      };
+    .tech-grid {
+      height: 18rem;
+    }
 
-      animate();
+    .tech-row {
+      height: 5.6rem;
+    }
 
-      const resizeObserver = new ResizeObserver(animate);
-      resizeObserver.observe(group);
-    },
-  );
-</script>
+    .tech-chip,
+    .tech-spacer {
+      height: 5.6rem;
+      padding-inline: 2rem;
+      font-size: clamp(2rem, 4vw, 3rem);
+    }
+
+    .tech-row:nth-child(1) .tech-chip:nth-child(1) { width: 32.51%; }
+    .tech-row:nth-child(1) .tech-spacer:nth-child(2) { width: 9.29%; }
+    .tech-row:nth-child(1) .tech-chip:nth-child(3) { width: 19.5%; }
+    .tech-row:nth-child(1) .tech-spacer:last-child { width: 38.7%; }
+    .tech-row:nth-child(2) .tech-spacer:nth-child(1) { width: 9.29%; }
+    .tech-row:nth-child(2) .tech-chip:nth-child(2) { width: 34.83%; }
+    .tech-row:nth-child(2) .tech-spacer:nth-child(3) { width: 23.37%; }
+    .tech-row:nth-child(2) .tech-chip:nth-child(4) { width: 32.51%; }
+    .tech-row:nth-child(3) .tech-chip:nth-child(1) { width: 40.87%; }
+    .tech-row:nth-child(3) .tech-spacer:nth-child(2) { width: 9.29%; }
+    .tech-row:nth-child(3) .tech-chip:nth-child(3) { width: 20.12%; }
+    .tech-row:nth-child(3) .tech-spacer:last-child { width: 29.72%; }
+  }
+
+  @media (max-width: 47.99rem) {
+    .tech-grid {
+      width: 100%;
+      max-width: 100%;
+      height: 12.3125rem;
+      flex: none;
+      gap: 0;
+      margin-top: auto;
+      padding: 0.625rem 0;
+      overflow: clip;
+    }
+
+    .tech-row {
+      width: max-content;
+      height: auto;
+    }
+
+    .tech-row:nth-child(2) {
+      translate: 0 0;
+      padding-left: 0;
+    }
+
+    .tech-row:nth-child(2) .tech-spacer:nth-child(3) {
+      display: none;
+    }
+
+    .tech-row:nth-child(1) .tech-chip:nth-child(1),
+    .tech-row:nth-child(1) .tech-chip:nth-child(3),
+    .tech-row:nth-child(2) .tech-chip:nth-child(2),
+    .tech-row:nth-child(2) .tech-chip:nth-child(4),
+    .tech-row:nth-child(3) .tech-chip:nth-child(1),
+    .tech-row:nth-child(3) .tech-chip:nth-child(3) {
+      width: auto;
+    }
+
+    .tech-row:nth-child(1) .tech-spacer:last-child,
+    .tech-row:nth-child(2) .tech-spacer:nth-child(3),
+    .tech-row:nth-child(3) .tech-spacer:last-child {
+      width: 3.7rem;
+    }
+
+    .tech-row:nth-child(3) {
+      translate: 0 0;
+    }
+
+    .tech-chip,
+    .tech-spacer {
+      height: 3.75rem;
+      min-width: auto;
+      min-height: 3.75rem;
+      padding: 0.75rem 1.8rem;
+      font-size: 1rem;
+    }
+
+    .tech-chip--wide {
+      min-width: auto;
+    }
+
+    .tech-spacer {
+      width: 3.7rem;
+      padding: 0;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .tech-chip,
+    .tech-spacer {
+      min-height: 3.45rem;
+      padding-inline: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .tech-spacer {
+      width: 3.45rem;
+      padding: 0;
+    }
+  }
+</style>

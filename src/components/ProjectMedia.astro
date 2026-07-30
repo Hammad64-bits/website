@@ -1,0 +1,77 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="project-media" role="img" aria-label={`${title} browser preview`}>
+  <div class="project-media__shadow"></div>
+  <div class="browser-frame">
+    <div class="browser-frame__bar" aria-hidden="true">
+      <img src="/browser-dot.svg" alt="" width="12" height="12" />
+      <img src="/browser-dot.svg" alt="" width="12" height="12" />
+      <img src="/browser-dot.svg" alt="" width="12" height="12" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .project-media {
+    position: relative;
+    width: 100%;
+    width: 403px;
+    max-width: 100%;
+    height: 246px;
+    aspect-ratio: auto;
+    margin-inline: auto;
+  }
+
+  .project-media__shadow,
+  .browser-frame {
+    position: absolute;
+    width: calc(100% - 5px);
+    height: calc(100% - 3px);
+    inset: 0;
+    border: var(--border-width) solid var(--color-ink);
+    border-radius: 0.45rem;
+  }
+
+  .project-media__shadow {
+    translate: 5px 3px;
+    background: var(--color-ink);
+  }
+
+  .browser-frame {
+    overflow: hidden;
+    background: var(--color-cream);
+  }
+
+  .browser-frame__bar {
+    display: flex;
+    height: 22px;
+    align-items: center;
+    gap: 0.62rem;
+    background: var(--color-ink);
+    padding-inline: 0.65rem;
+  }
+
+  .browser-frame__bar img {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .project-media {
+      width: 294px;
+      height: 180px;
+    }
+
+    .project-media__shadow,
+    .browser-frame {
+      width: 289px;
+      height: 177px;
+    }
+  }
+</style>

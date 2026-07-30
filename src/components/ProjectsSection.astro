@@ -1,85 +1,328 @@
 ---
+import { projects } from "../data/site";
+import ProjectCard from "./ProjectCard.astro";
+import RaisedButton from "./RaisedButton.astro";
+
+const project = projects[0];
 ---
-<section
-  id="projects"
-  class="light"
-  style="padding-left: 0; padding-right: 0; padding-bottom: 0;"
->
-  <div
-    class="projects-header"
-    style="padding-left: 60px; padding-right: 60px;"
-  >
-    <h2 class="section-heading">PROJECTS</h2>
-    <p class="projects-desc">
-      A few things I've built — from SaaS platforms and AI tools to
-      browser extensions and marketing sites.
+
+<section class="projects-section section section--light" id="projects" data-projects>
+  <div class="projects-header page-container">
+    <h2>PROJECTS</h2>
+    <p>
+      A few things I've built — from SaaS platforms and AI tools to browser
+      extensions and marketing sites.
     </p>
   </div>
 
-  <div class="project-list">
-    <div class="project-row">
-      <div class="project-info">
-        <div class="project-title">AIRSWIPE</div>
-        <div class="project-tags">Gestures API, Chrome Extension, JS</div>
-        <div class="project-desc">
-          Scroll any webpage hands-free using hand gestures — built as a
-          browser extension.
+  <div class="projects-viewport" data-projects-viewport>
+    <div class="projects-track" data-projects-track>
+      <div class="projects-stage projects-stage--cards">
+        <div class="projects-list">
+          <ProjectCard project={project} />
+          <ProjectCard project={project} />
         </div>
       </div>
-      <div class="project-visual">
-        <div class="browser-mockup">
-          <div class="browser-dots">
-            <span></span><span></span><span></span>
+
+      <div class="projects-stage projects-stage--closing">
+        <div class="projects-list projects-list--closing">
+          <ProjectCard project={project} />
+        </div>
+        <div class="projects-cta">
+          <div class="projects-cta__panel">
+            <h2>Want to view more projects?</h2>
+            <p>
+              6 more projects across tools, SaaS, and frontend. From a manga
+              gesture extension to a music app.
+            </p>
+            <RaisedButton href="#projects" label="PROJECTS" tone="dark" />
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="project-row">
-      <div class="project-info">
-        <div class="project-title">AIRSWIPE</div>
-        <div class="project-tags">Gestures API, Chrome Extension, JS</div>
-        <div class="project-desc">
-          Scroll any webpage hands-free using hand gestures — built as a
-          browser extension.
-        </div>
-      </div>
-      <div class="project-visual">
-        <div class="browser-mockup">
-          <div class="browser-dots">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="project-row" style="border-bottom: none;">
-      <div class="project-info">
-        <div class="project-title">AIRSWIPE</div>
-        <div class="project-tags">Gestures API, Chrome Extension, JS</div>
-        <div class="project-desc">
-          Scroll any webpage hands-free using hand gestures — built as a
-          browser extension.
-        </div>
-      </div>
-      <div class="project-visual">
-        <div class="browser-mockup">
-          <div class="browser-dots">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div style="border-top: 1px solid var(--line-light); padding: 60px;">
-    <div class="cta-card" style="margin-top: 0;">
-      <h2 class="cta-title">Want to view more projects?</h2>
-      <p class="cta-desc">
-        6 more projects across tools, SaaS, and frontend. From a manga
-        gesture extension to a music app.
-      </p>
-      <a class="pill-btn" href="#projects">PROJECTS</a>
     </div>
   </div>
 </section>
+
+<script>
+  import { gsap, ScrollTrigger } from "../scripts/gsap";
+
+  const section = document.querySelector<HTMLElement>("[data-projects]");
+
+  if (section && !section.dataset.animated) {
+    section.dataset.animated = "true";
+    const media = gsap.matchMedia();
+
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+        const animation = gsap.context(() => {
+          gsap.from(".projects-header > *", {
+            scrollTrigger: {
+              trigger: section,
+              start: "top 76%",
+              once: true,
+            },
+            y: 30,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: "power3.out",
+          });
+
+          gsap.utils
+            .toArray<HTMLElement>("[data-project-card]")
+            .forEach((card) => {
+              gsap.from(card, {
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 84%",
+                  once: true,
+                },
+                y: 36,
+                opacity: 0,
+                duration: 0.68,
+                ease: "power3.out",
+              });
+            });
+
+        }, section);
+        return () => animation.revert();
+    });
+
+    media.add(
+      "(min-width: 1200px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        if (navigator.maxTouchPoints > 0) return;
+
+        const viewport = section.querySelector<HTMLElement>(
+          "[data-projects-viewport]",
+        );
+        const track = section.querySelector<HTMLElement>(
+          "[data-projects-track]",
+        );
+        if (!viewport || !track) return;
+
+        section.classList.add("is-horizontal");
+        const distance = () =>
+          Math.max(0, track.scrollWidth - viewport.clientWidth);
+        const horizontal = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.8,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        return () => {
+          horizontal.revert();
+          section.classList.remove("is-horizontal");
+        };
+      },
+    );
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    window.addEventListener("load", refresh, { once: true });
+    window.addEventListener("pagehide", () => media.revert(), { once: true });
+  }
+</script>
+
+<style>
+  .projects-section {
+    height: auto;
+    min-height: max(1024px, 100svh);
+    padding-inline: 0;
+    padding-block: 0;
+  }
+
+  .projects-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    height: 196px;
+    gap: 10px;
+    padding: 64px 32px;
+  }
+
+  .projects-header h2 {
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .projects-header p {
+    border-top: var(--border-width) solid var(--color-ink);
+    padding-top: 10px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+  .projects-viewport {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .projects-track {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .projects-stage {
+    width: 100%;
+  }
+
+  .projects-stage--closing {
+    display: grid;
+    height: max(1024px, 100svh);
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .projects-list {
+    border-top: var(--border-width) solid var(--color-ink);
+  }
+
+  .projects-stage--cards .projects-list {
+    display: grid;
+    height: calc(max(1024px, 100svh) - 196px);
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .projects-list :global(.project-card) {
+    height: 100%;
+  }
+
+  .projects-section.is-horizontal {
+    height: max(1024px, 100svh);
+  }
+
+  .projects-section.is-horizontal .projects-viewport {
+    height: calc(100% - 196px);
+    overflow: hidden;
+  }
+
+  .projects-section.is-horizontal .projects-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+  }
+
+  .projects-section.is-horizontal .projects-stage {
+    width: min(100vw, var(--page-max-width));
+    height: 100%;
+    flex: none;
+  }
+
+  .projects-section.is-horizontal .projects-stage--cards .projects-list {
+    height: 100%;
+  }
+
+  .projects-cta {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    border-bottom: var(--border-width) solid var(--color-ink);
+  }
+
+  .projects-cta__panel {
+    display: flex;
+    width: 1000px;
+    max-width: calc(100% - 64px);
+    height: 279.5px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    border: var(--border-width) solid var(--color-ink);
+    border-radius: var(--radius-panel);
+    padding: 50px 10px;
+  }
+
+  .projects-cta h2 {
+    font-size: 56px;
+    line-height: normal;
+  }
+
+  .projects-cta p {
+    width: 880px;
+    max-width: calc(100% - 120px);
+    font-size: 18px;
+    line-height: 26px;
+    text-align: center;
+  }
+
+  .projects-cta :global(.raised-button) {
+    height: 49px;
+    min-height: 49px;
+    padding: 10px 50px;
+    font-size: 24px;
+    letter-spacing: 3.6px;
+    box-shadow: 0.5px 6.5px 0 var(--color-cream);
+  }
+
+  @media (max-width: 47.99rem) {
+    .projects-section {
+      min-height: 50.75rem;
+      height: auto;
+      padding-top: 0;
+    }
+
+    .projects-header {
+      display: block;
+      height: 9.625rem;
+      min-height: 9.625rem;
+      padding: 0;
+    }
+
+    .projects-header h2 {
+      height: 3.625rem;
+      font-size: 2.5rem;
+    }
+
+    .projects-header p {
+      min-height: 5.4rem;
+      padding-block: 0.6rem;
+      font-size: 1.125rem;
+      line-height: 1.15;
+    }
+
+    .projects-list {
+      border-top: var(--border-width) solid var(--color-ink);
+    }
+
+    .projects-viewport,
+    .projects-track,
+    .projects-stage {
+      width: 100%;
+      height: auto;
+    }
+
+    .projects-viewport {
+      overflow: visible;
+    }
+
+    .projects-track {
+      display: block;
+    }
+
+    .projects-stage--cards .projects-list {
+      display: block;
+      height: auto;
+    }
+
+    .projects-list :global(.project-card:nth-child(n)) {
+      height: 23.5rem;
+    }
+
+    .projects-list :global(.project-card:nth-child(n + 2)),
+    .projects-stage--closing {
+      display: none;
+    }
+  }
+</style>

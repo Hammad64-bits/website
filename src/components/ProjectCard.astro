@@ -1,0 +1,97 @@
+---
+import type { Project } from "../data/site";
+import ProjectMedia from "./ProjectMedia.astro";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="project-card" data-project-card>
+  <div class="project-card__copy">
+    <h3>{project.title}</h3>
+    <p class="project-card__tags">{project.technologies.join(", ")}</p>
+    <p>{project.description}</p>
+  </div>
+  <ProjectMedia title={project.title} />
+</article>
+
+<style>
+  .project-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 1184px;
+    align-items: center;
+    gap: 10px;
+    border-bottom: var(--border-width) solid var(--color-ink);
+    border-right: var(--border-width) solid var(--color-ink);
+    border-left: var(--border-width) solid var(--color-ink);
+    margin-inline: auto;
+    padding-inline: 32px;
+  }
+
+  .project-card__copy {
+    display: grid;
+    height: 100%;
+    justify-content: center;
+    gap: 10px;
+    border-right: var(--border-width) solid var(--color-ink);
+    padding: 10px;
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .project-card h3 {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .project-card__tags {
+    font-weight: 700;
+  }
+
+  @media (max-width: 74.99rem) and (min-width: 48rem) {
+    .project-card {
+      width: calc(100% - 64px);
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .project-card {
+      display: flex;
+      width: 100%;
+      min-height: 23.5rem;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+      border-right: var(--border-width) solid var(--color-ink);
+      border-left: var(--border-width) solid var(--color-ink);
+      padding: 0 2rem;
+    }
+
+    .project-card__copy {
+      gap: 0.3rem;
+      height: 11.625rem;
+      min-height: 11.625rem;
+      justify-content: center;
+      padding: 0.6rem;
+      border-right: 0;
+      font-size: 1.125rem;
+      line-height: 1.45;
+    }
+
+    .project-card h3 {
+      font-size: 1.5rem;
+    }
+
+    .project-card__tags {
+      font-size: 1.125rem;
+      line-height: 1.45;
+    }
+  }
+</style>

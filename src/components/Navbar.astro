@@ -1,25 +1,401 @@
 ---
+import { navigationItems } from "../data/site";
+import BrandMark from "./BrandMark.astro";
+import RaisedButton from "./RaisedButton.astro";
+
+const desktopItems = navigationItems.filter(
+  (item) => item.href !== "#work-history",
+);
 ---
-<nav class="top-nav">
-  <div class="brand">
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+
+<header class="site-header" data-site-header>
+  <nav class="desktop-nav" aria-label="Primary">
+    <a class="brand-link" href="#home">
+      <BrandMark />
+    </a>
+    <div class="desktop-nav__main">
+      <ul>
+        {
+          desktopItems.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="nav-chat" href="#contact">CHAT</a>
+    </div>
+  </nav>
+
+  <div class="mobile-bar">
+    <a class="brand-link" href="#home">
+      <BrandMark />
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-label="Open navigation"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-open
     >
-      <path d="M4 12h16M4 6h16M4 18h16"></path>
-      <path d="M8 4v16M16 4v16"></path>
-    </svg>
+      <img src="/menu-lines.svg" alt="" width="40" height="30" />
+    </button>
   </div>
-  <div class="nav-links">
-    <a href="#about">About</a>
-    <a href="#tech">Tech</a>
-    <a href="#projects">Projects</a>
+
+  <div
+    class="mobile-menu"
+    id="mobile-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Site navigation"
+    aria-hidden="true"
+    hidden
+    data-mobile-menu
+  >
+    <div class="mobile-menu__header">
+      <a class="brand-link" href="#home" data-menu-link>
+        <BrandMark />
+      </a>
+      <button
+        class="menu-close"
+        type="button"
+        aria-label="Close navigation"
+        data-menu-close
+      >
+        <img src="/menu-close.svg" alt="" width="30" height="30" />
+      </button>
+    </div>
+
+    <nav aria-label="Mobile">
+      <ul>
+        {
+          navigationItems.map((item) => (
+            <li>
+              <a href={item.href} data-menu-link>
+                <span>{item.label}</span>
+                <img
+                  class="menu-arrow"
+                  src="/icon-play-dark.svg"
+                  alt=""
+                  width="34"
+                  height="34"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <RaisedButton
+      href="#contact"
+      label="LETS CHAT"
+      tone="dark"
+      class="mobile-menu__cta"
+    />
   </div>
-  <a href="#contact" class="pill-btn">CHAT</a>
-</nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+
+  if (header && !header.dataset.ready) {
+    header.dataset.ready = "true";
+
+    const openButton = header.querySelector<HTMLButtonElement>("[data-menu-open]");
+    const closeButton =
+      header.querySelector<HTMLButtonElement>("[data-menu-close]");
+    const menu = header.querySelector<HTMLElement>("[data-mobile-menu]");
+    const menuLinks =
+      header.querySelectorAll<HTMLAnchorElement>("[data-menu-link]");
+    let previouslyFocused: HTMLElement | null = null;
+
+    const focusableSelector =
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const closeMenu = (restoreFocus = true) => {
+      if (!openButton || !menu || menu.hidden) return;
+      menu.setAttribute("aria-hidden", "true");
+      openButton.setAttribute("aria-expanded", "false");
+      openButton.setAttribute("aria-label", "Open navigation");
+      document.documentElement.classList.remove("menu-is-open");
+      menu.hidden = true;
+      if (restoreFocus) previouslyFocused?.focus();
+    };
+
+    const openMenu = () => {
+      if (!openButton || !menu) return;
+      previouslyFocused = document.activeElement as HTMLElement;
+      menu.hidden = false;
+      menu.setAttribute("aria-hidden", "false");
+      openButton.setAttribute("aria-expanded", "true");
+      openButton.setAttribute("aria-label", "Close navigation");
+      document.documentElement.classList.add("menu-is-open");
+      closeButton?.focus();
+    };
+
+    openButton?.addEventListener("click", openMenu);
+    closeButton?.addEventListener("click", () => closeMenu());
+    menuLinks.forEach((link) =>
+      link.addEventListener("click", () => closeMenu(false)),
+    );
+
+    document.addEventListener("keydown", (event) => {
+      if (!menu || menu.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        menu.querySelectorAll<HTMLElement>(focusableSelector),
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+
+    window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
+      if (event.matches) closeMenu(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    --navbar-page-inset: clamp(24px, 4.45vw, 64px);
+    --navbar-max-width: 1312px;
+    position: absolute;
+    z-index: 20;
+    top: 64px;
+    left: 50%;
+    width: min(
+      calc(100% - (2 * var(--navbar-page-inset))),
+      var(--navbar-max-width)
+    );
+    translate: calc(-50% - 3.5px) 0;
+  }
+
+  .desktop-nav {
+    display: grid;
+    grid-template-columns: 158px minmax(0, 1fr);
+    width: 100%;
+    height: 75px;
+    align-items: center;
+    gap: 32px;
+    margin-inline: auto;
+    border: var(--border-width) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background: var(--color-cream);
+    color: var(--color-ink);
+    padding: 0;
+    box-shadow: 7px 7px 0 var(--color-ink);
+  }
+
+  .brand-link {
+    display: inline-flex;
+    color: inherit;
+  }
+
+  .desktop-nav :global(.brand-mark) {
+    scale: 1;
+    transform-origin: center;
+  }
+
+  .desktop-nav .brand-link {
+    width: 158px;
+    justify-content: center;
+  }
+
+  .desktop-nav__main {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: max-content max-content max-content 172px;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, calc((100% - 392px) / 3), 220px);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .desktop-nav ul {
+    display: contents;
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .desktop-nav li {
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .desktop-nav li,
+  .desktop-nav a {
+    white-space: nowrap;
+  }
+
+  .desktop-nav a {
+    border-radius: 0.25rem;
+  }
+
+  .nav-chat {
+    display: inline-flex;
+    width: 167px;
+    height: 49px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: var(--color-cream);
+    border: var(--border-width) solid var(--color-ink);
+    font-size: 24px;
+    font-weight: 600;
+    box-shadow: 5px 6px 0 var(--color-cream);
+  }
+
+  .mobile-bar,
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .site-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      translate: none;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    .mobile-bar {
+      display: flex;
+      height: 3.125rem;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .mobile-bar .brand-link {
+      display: none;
+    }
+
+    .menu-toggle,
+    .menu-close {
+      position: relative;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 0;
+      background: transparent;
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+
+    .menu-toggle img {
+      width: 2.5rem;
+      height: 1.875rem;
+    }
+
+    .mobile-menu {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: var(--color-cream);
+      color: var(--color-ink);
+      padding: 0 var(--mobile-gutter) 2rem;
+      overflow-y: auto;
+    }
+
+    .mobile-menu[hidden] {
+      display: none;
+    }
+
+    .mobile-menu__header {
+      display: flex;
+      height: 6.375rem;
+      min-height: 6.375rem;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-top: 1.25rem;
+    }
+
+    .mobile-menu__header :global(.brand-mark) {
+      scale: 0.82;
+      transform-origin: left center;
+    }
+
+    .mobile-menu__header .brand-link {
+      translate: 0 -0.55rem;
+    }
+
+    .mobile-menu__header .menu-close {
+      translate: 0 -0.25rem;
+    }
+
+    .menu-close img {
+      width: 1.86rem;
+      height: 1.875rem;
+      margin-inline: auto 0;
+    }
+
+    .mobile-menu nav {
+      margin-top: 0;
+    }
+
+    .mobile-menu ul {
+      display: grid;
+      gap: 0;
+    }
+
+    .mobile-menu li {
+      border-top: var(--border-width) solid var(--color-ink);
+    }
+
+    .mobile-menu nav a {
+      display: flex;
+      height: 4.375rem;
+      min-height: 4.375rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.0625rem;
+      font-size: 2.25rem;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .mobile-menu nav a > * {
+      translate: 0 -0.375rem;
+    }
+
+    .menu-arrow {
+      width: 2.125rem;
+      height: 2.125rem;
+      opacity: 0.52;
+    }
+
+    .mobile-menu :global(.mobile-menu__cta) {
+      width: min(18.7rem, calc(100% - 3.375rem));
+      height: 4rem;
+      min-height: 4rem;
+      margin: 1.125rem auto 0;
+      padding: 0.625rem 3rem;
+      font-size: 2.25rem;
+      box-shadow: 0.375rem 0.375rem 0 var(--color-cream);
+    }
+  }
+</style>

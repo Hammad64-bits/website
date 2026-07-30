@@ -1,0 +1,69 @@
+---
+interface Props {
+  href: `#${string}`;
+  label: string;
+  tone?: "light" | "dark";
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  tone = "light",
+  class: className = "",
+} = Astro.props;
+---
+
+<a class:list={["raised-button", `raised-button--${tone}`, className]} href={href}>
+  {label}
+</a>
+
+<style>
+  .raised-button {
+    --button-face: var(--color-cream);
+    --button-text: var(--color-ink);
+    --button-shadow: var(--color-ink);
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    min-height: 3.15rem;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-width) solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background: var(--button-face);
+    color: var(--button-text);
+    padding: 0.6rem clamp(2rem, 4vw, 3.2rem);
+    font-size: clamp(1.25rem, 2.1vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-transform: uppercase;
+    box-shadow: 0.35rem 0.42rem 0 var(--button-shadow);
+    transition: translate 180ms ease, box-shadow 180ms ease;
+  }
+
+  .raised-button--dark {
+    --button-face: var(--color-ink);
+    --button-text: var(--color-cream);
+    --button-shadow: var(--color-cream);
+  }
+
+  .raised-button:hover {
+    translate: 0.15rem 0.18rem;
+    box-shadow: 0.2rem 0.24rem 0 var(--button-shadow);
+  }
+
+  .raised-button:active {
+    translate: 0.35rem 0.42rem;
+    box-shadow: 0 0 0 var(--button-shadow);
+  }
+
+  @media (max-width: 47.99rem) {
+    .raised-button {
+      min-height: 3.05rem;
+      padding-inline: 3rem;
+      font-size: 1.5rem;
+    }
+  }
+</style>
